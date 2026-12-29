@@ -821,6 +821,7 @@ var target = 0;
 var animating = false;
 var interacted = false;
 var touching = false;
+var tagsVisible = false;
 
 function applyPos(){
   layerAfter.style.clipPath = 'inset(0 ' + (100 - pos) + '% 0 0)';
@@ -828,6 +829,7 @@ function applyPos(){
   pctEl.textContent = Math.round(pos) + '%';
   pctLabel.textContent = pos >= 98 ? 'cozinha transformada!' : 'envelopado';
   handle.setAttribute('aria-valuenow', Math.round(pos));
+  updateTags();
 }
 function animateTo(dest){
   target = dest;
@@ -847,18 +849,31 @@ function stagePct(e){
 function firstTouch(){
   interacted = true;
 }
-function updateTags(mousePct){
-  tagAfter.classList.toggle('show', mousePct < 50);
-  tagBefore.classList.toggle('show', mousePct >= 50);
+/* cada palavra fica no lado da sua foto: "Depois" à esquerda da linha
+   (foto envelopada) e "Antes" à direita (foto original). As duas aparecem
+   ao mesmo tempo durante o arraste e cada uma só some quando o lado dela
+   fica estreito demais para caber o rótulo — sem inverter ao arrastar */
+function updateTags(){
+  if(!tagsVisible){
+    tagAfter.classList.remove('show');
+    tagBefore.classList.remove('show');
+    return;
+  }
+  var stageW = stage.clientWidth || 1;
+  var afterW = stageW * pos / 100;
+  var beforeW = stageW - afterW;
+  tagAfter.classList.toggle('show', afterW >= tagAfter.offsetWidth + 32);
+  tagBefore.classList.toggle('show', beforeW >= tagBefore.offsetWidth + 32);
 }
 function hideTags(){
+  tagsVisible = false;
   tagAfter.classList.remove('show');
   tagBefore.classList.remove('show');
 }
 function reveal(e, direct){
   firstTouch();
   target = stagePct(e);
-  updateTags(target);
+  tagsVisible = true;
   if(direct){
     /* arrastando (dedo, mouse apertado ou caneta): a divisão acompanha
        o gesto na hora, sem ficar para trás */
